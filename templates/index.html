@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#650f27">
+    <title>TextScan | SMS Spam Detection</title>
+
+    <style>
+        :root {
+            --bg: #fff9fa;
+            --surface: #ffffff;
+            --text: #25151b;
+            --muted: #786b70;
+            --primary: #981c40;
+            --border: #f0dce2;
+            --soft: #f9eaf0;
+            --shadow: 0 15px 40px rgba(101, 15, 39, .09);
+        }
+
+        [data-theme="dark"] {
+            --bg: #160d12;
+            --surface: #24151d;
+            --text: #fff0f4;
+            --muted: #b9a4ad;
+            --primary: #ed6688;
+            --border: #402632;
+            --soft: #351c28;
+            --shadow: 0 15px 40px rgba(0, 0, 0, .25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Inter, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background .25s, color .25s;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            width: min(1080px, 91%);
+            margin: auto;
+        }
+
+        nav {
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-btn {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #a3264b, #650f27);
+            color: white;
+            border-radius: 9px;
+            padding: 11px 21px;
+            font-weight: 700;
+            font-size: 14px;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(152, 28, 64, .22);
+        }
+
+        .hero {
+            padding: 65px 0 55px;
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            align-items: center;
+            gap: 55px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 6px 12px;
+            background: var(--soft);
+            color: var(--primary);
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 17px;
+        }
+
+        h1 {
+            font-size: clamp(40px, 5vw, 59px);
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin-bottom: 18px;
+        }
+
+        h1 span {
+            color: var(--primary);
+        }
+
+        .hero-description {
+            color: var(--muted);
+            font-size: 15px;
+            max-width: 510px;
+            margin-bottom: 13px;
+        }
+
+        .hero-note {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .visual {
+            background: linear-gradient(145deg, #7c1534, #310a1b);
+            padding: 27px;
+            border-radius: 21px;
+            box-shadow: 0 20px 50px rgba(101, 15, 39, .2);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual::before {
+            content: "";
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.06);
+            top: -90px;
+            right: -70px;
+        }
+
+        .visual-label {
+            color: #f5bdcc;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            font-weight: 700;
+        }
+
+        .message-card {
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.16);
+            border-radius: 13px;
+            padding: 18px;
+            margin: 17px 0;
+            position: relative;
+        }
+
+        .message-card p {
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .result-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,.12);
+            padding: 15px;
+            border-radius: 11px;
+        }
+
+        .spam-label {
+            color: #ffb7c9;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .result-card small {
+            color: #f1cbd6;
+            font-size: 11px;
+        }
+
+        .section {
+            padding: 38px 0;
+        }
+
+        .section-heading {
+            text-align: center;
+            max-width: 620px;
+            margin: 0 auto 28px;
+        }
+
+        .section-heading h2 {
+            font-size: 29px;
+            letter-spacing: -.7px;
+            margin-bottom: 7px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .feature {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 23px;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .feature:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+
+        .feature-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: var(--soft);
+            font-size: 21px;
+            margin-bottom: 13px;
+        }
+
+        .feature h3 {
+            margin-bottom: 6px;
+            font-size: 16px;
+        }
+
+        .feature p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .step {
+            padding: 20px;
+            border-left: 3px solid var(--primary);
+            background: var(--surface);
+            border-radius: 0 12px 12px 0;
+        }
+
+        .step-number {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        .step h3 {
+            margin: 6px 0;
+            font-size: 15px;
+        }
+
+        .step p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 19px 0;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        @media(max-width: 800px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 48px 0 35px;
+            }
+
+            .features, .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 28px 0;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .brand {
+                font-size: 21px;
+            }
+
+            .nav-right {
+                gap: 9px;
+            }
+
+            .btn {
+                padding: 10px 14px;
+                font-size: 12px;
+            }
+
+            .visual {
+                padding: 21px;
+            }
+
+            .section-heading h2 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <nav>
+        <a href="/" class="brand">Text<span>Scan.</span></a>
+
+        <div class="nav-right">
+            <button class="theme-btn" id="themeToggle"
+                    aria-label="Toggle theme">☾</button>
+
+            <a href="/detector" class="btn">Get Started →</a>
+        </div>
+    </nav>
+
+    <main>
+
+        <section class="hero">
+            <div>
+                <span class="eyebrow">SMS Spam Detection</span>
+
+                <h1>
+                    Know what's<br>
+                    <span>hiding in your</span><br>
+                    messages.
+                </h1>
+
+                <p class="hero-description">
+                    TextScan analyzes SMS messages using machine learning
+                    to identify potential spam and help you distinguish
+                    unwanted messages from legitimate ones.
+                </p>
+
+                <p class="hero-note">
+                    Built specifically for English SMS and text messages.
+                </p>
+            </div>
+
+            <div class="visual">
+                <div class="visual-label">
+                    TextScan · Message Analysis
+                </div>
+
+                <div class="message-card">
+                    <small style="color:#f5bdcc;">SAMPLE MESSAGE</small>
+                    <p>
+                        Congratulations! You have won a free prize.
+                        Call now to claim your reward!
+                    </p>
+                </div>
+
+                <div class="result-card">
+                    <div>
+                        <small>Detection result</small>
+                        <div class="spam-label">⚠ SPAM DETECTED</div>
+                    </div>
+
+                    <div style="text-align:right;">
+                        <small>Illustrative example</small>
+                        <div style="font-size:22px;font-weight:800;">
+                            98.9%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <span class="eyebrow">What TextScan offers</span>
+                <h2>Understand your messages better.</h2>
+                <p>
+                    A focused SMS detection tool powered by a trained
+                    machine learning model.
+                </p>
+            </div>
+
+            <div class="features">
+                <article class="feature">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Spam Detection</h3>
+                    <p>
+                        Classifies an SMS as spam or legitimate using
+                        a trained machine learning pipeline.
+                    </p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">📊</div>
+                    <h3>Confidence Score</h3>
+                    <p>
+                        Displays the model's estimated probability
+                        associated with its prediction.
+                    </p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Suspicious Indicators</h3>
+                    <p>
+                        Highlights selected suspicious phrases found
+                        in the submitted message.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <span class="eyebrow">How it works</span>
+                <h2>Three simple steps.</h2>
+                <p>Get an analysis without creating an account.</p>
+            </div>
+
+            <div class="steps">
+                <article class="step">
+                    <span class="step-number">STEP 01</span>
+                    <h3>Enter your message</h3>
+                    <p>Paste or type the English SMS you want to check.</p>
+                </article>
+
+                <article class="step">
+                    <span class="step-number">STEP 02</span>
+                    <h3>Analyze with AI</h3>
+                    <p>
+                        The trained TF-IDF and Logistic Regression
+                        pipeline evaluates the text.
+                    </p>
+                </article>
+
+                <article class="step">
+                    <span class="step-number">STEP 03</span>
+                    <h3>View the result</h3>
+                    <p>
+                        See the predicted category, confidence
+                        and suspicious indicators.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        TextScan · Machine Learning Based SMS Spam Detection
+    </footer>
+
+</div>
+
+<script>
+    const root = document.documentElement;
+    const themeButton = document.getElementById("themeToggle");
+
+    function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        themeButton.textContent = theme === "dark" ? "☀" : "☾";
+        localStorage.setItem("textscan-theme", theme);
+    }
+
+    applyTheme(localStorage.getItem("textscan-theme") || "light");
+
+    themeButton.addEventListener("click", () => {
+        const current = root.getAttribute("data-theme");
+        applyTheme(current === "dark" ? "light" : "dark");
+    });
+</script>
+
+</body>
+</html>
