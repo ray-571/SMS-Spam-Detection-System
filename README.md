@@ -44,7 +44,7 @@ The model uses a combination of Word-level and Character-level TF-IDF feature ex
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/ray-571/SMS-Spam-Detection-System.git
+git clone https://github.com/Annshuu71/SMS-Spam-Detection-System.git
 cd SMS-Spam-Detection-System
 ```
 
